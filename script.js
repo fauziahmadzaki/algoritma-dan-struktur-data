@@ -1,29 +1,36 @@
 const form = document.getElementById("form");
+let list = [];
+const fieldNames = ["nama", "tugas", "uts", "uas", "kehadiran"];
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  calculateGrade();
+  handleFormSubmit();
 });
 
-function calculateGrade() {
-  const name = document.getElementById("nama").value;
-  const tugas = calculateScore(
-    Number(document.getElementById("tugas").value),
-    30,
-  );
-  const uts = calculateScore(Number(document.getElementById("uts").value), 30);
-  const uas = calculateScore(Number(document.getElementById("uas").value), 30);
-  const kehadiran = calculateAttendance(
-    Number(document.getElementById("kehadiran").value),
-  );
+// Handle Form Submit (Ketika form di submit)
 
-  const nilai = tugas + uts + uas + kehadiran;
+function handleFormSubmit() {
+  const values = getFieldValues();
+  const nilai = getTotalScore(values);
 
   const grade = getGrade(nilai);
   const letterGrade = getLetterGrade(grade);
 
-  printResult(name, nilai.toFixed(2), grade, letterGrade);
+  const result = {
+    name: values.nama,
+    nilai: nilai.toFixed(2),
+    grade,
+    letterGrade,
+  };
+
+  addList(result);
+  const data = summary(list);
+  printResult(list, data);
+
+  resetForm();
 }
+
+// Handle Kalkulasi Nilai Mahasiswa
 
 function calculateScore(score, precentage) {
   return (score * precentage) / 100;
@@ -31,6 +38,17 @@ function calculateScore(score, precentage) {
 
 function calculateAttendance(score) {
   return (score / 140) * 100;
+}
+
+function getTotalScore(values) {
+  const { tugas, uts, uas, kehadiran } = values;
+
+  const total =
+    calculateScore(tugas, 30) +
+    calculateScore(uts, 30) +
+    calculateScore(uas, 30) +
+    calculateAttendance(kehadiran);
+  return total;
 }
 
 function getGrade(score) {
@@ -52,14 +70,103 @@ function getLetterGrade(grade) {
   }
 }
 
-function printResult(name, score, grade, letterGrade) {
+// Handle Data Manipulation
+
+function addList(result) {
+  list = [result, ...list];
+}
+
+// Handle HTML View
+
+function printResult(list, data) {
+  const table = tableComponent(list);
+  const summary = summaryComponent(data);
   const elements = `
-      <p>Nama : ${name}</p>
-      <p>Nilai : ${score}</p>
-      <p>Grade : ${grade}</p>
-      <p>Nilai Huruf : ${letterGrade}</p>
+      ${table}
+      ${summary}
   `;
 
   const hasil = document.getElementById("hasil");
   hasil.innerHTML = elements;
+}
+
+function tableComponent(list) {
+  const elements = list.map(
+    (item) => `
+    <tr>
+        <td>${item.name}</td>
+        <td>${item.nilai}</td>
+        <td>${item.grade}</td>
+        <td>${item.letterGrade}</td>
+    </tr>
+    `,
+  );
+
+  return `
+          <div class="table-wrapper">
+            <table cellspacing="0">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Nilai Akhir</th>
+                  <th>Grade</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${elements.join("")}
+              </tbody>
+            </table>
+          </div>`;
+}
+
+function summaryComponent(data) {
+  const students = data.list.map((item) => item);
+  const element = `
+      <p>Jumlah Mahasiswa : ${data.count}</p>
+      <p>Jumlah Lulus : ${data.passedCount}</p>
+      <p>Rata-rata : ${data.average}</p>
+      <p>Nilai Tertinggi : ${data.highest}</p>
+      <p>Nilai Terendah : ${data.lowest}</p>
+      <p>Daftar Siswa : ${students.join(", ")}</p>
+  `;
+
+  return element;
+}
+
+function summary(list) {
+  const count = list.length;
+  const studentList = list.map((item) => item.name);
+  const passedCount = list.filter((item) => item.letterGrade == "LULUS").length;
+  const sortedList = list.sort((a, b) => a.nilai - b.nilai);
+  const highest = sortedList[sortedList.length - 1].nilai;
+  const lowest = sortedList[0].nilai;
+  const average =
+    list.reduce((acc, item) => acc + Number(item.nilai), 0) / count;
+
+  return {
+    count,
+    passedCount,
+    highest,
+    lowest,
+    average: average.toFixed(2),
+    list: studentList,
+  };
+}
+
+// Handle Form
+
+function resetForm() {
+  fieldNames.forEach((item) => (document.getElementById(item).value = ""));
+}
+
+function getFieldValues() {
+  const values = {};
+  fieldNames.forEach((item) => {
+    values[item] =
+      item === "nama"
+        ? document.getElementById(item).value
+        : Number(document.getElementById(item).value);
+  });
+  return values;
 }

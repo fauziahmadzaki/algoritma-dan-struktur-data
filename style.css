@@ -1,0 +1,74 @@
+* {
+  font-family: Arial, Helvetica, sans-serif;
+}
+form {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+form * {
+  display: block;
+}
+
+button {
+  border: none;
+  background-color: rgb(35, 129, 217);
+  color: white;
+  padding: 5px 0;
+  border-radius: 4px;
+  margin-top: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: rgba(35, 129, 217, 0.8);
+}
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  max-width: 50%;
+  margin: 50px auto;
+}
+
+.card {
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+.container > div:first-of-type {
+  border-right: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+input {
+  padding: 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.guideline {
+  color: grey;
+  text-align: center;
+  margin-top: 50px;
+}
+
+th {
+  border: solid 1px black;
+  padding: 5px;
+}
+td {
+  border: solid 1px black;
+  padding: 5px;
+}
+
+@media (max-width: 1024px) {
+  .container {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .container > div:first-of-type {
+    border-right: none;
+  }
+}
